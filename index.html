@@ -3284,12 +3284,11 @@ AZ.restaurar();
 
 const SisOp = {
   CH: "busaoeasy-modo-sisop",
-  /* Quem usa o modo (pelo primeiro nome, sem acento): mesmo padrão da lista
-     de quem altera os e-mails do relatório. */
-  PODEM: ["carlos", "joao", "gustavo", "robert"],
+  /* Quem usa o modo: todo Administrador do BusaoEasy, pelo perfil gravado no
+     banco (coluna busao da tabela usuarios). Não depende do nome do cadastro;
+     técnico e diretoria não veem. */
   pode(){
-    const n = String((QUEM && QUEM.nome) || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().split(/\s+/)[0];
-    return this.PODEM.indexOf(n) >= 0;
+    return !!(QUEM && QUEM.perfil === "Administrador");
   },
   mostrarBotao(){
     const barra = $("#sisopBarra"); if(barra) barra.hidden = !this.pode();

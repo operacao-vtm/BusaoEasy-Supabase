@@ -303,7 +303,7 @@ html.acesso-travado .item-modo{display:none}
 .mtv-cont{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .mtv-cont div{background:#0E2E35;border:1px solid #1D4B55;border-radius:14px;padding:16px 18px}
 .mtv-cont b{display:block;font-size:54px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.mtv-cont span{font-size:17px;color:#A9C7CB}
+.mtv-cont span{font-size:17px;color:#A9C7CB;line-height:1.2;display:block;margin-top:4px}
 .mtv-cont .k b{color:#3DD39B} .mtv-cont .v b{color:#FF6B4A} .mtv-cont .a b{color:#06D6E0}
 .mtv-feed{background:#0E2E35;border:1px solid #1D4B55;border-radius:18px;padding:22px 26px;flex:1;overflow:hidden}
 .mtv-feed h3{font-size:19px;font-weight:600;color:#A9C7CB;margin:0 0 14px}
@@ -424,6 +424,13 @@ html.perfil-observador .mapa .cel:focus-visible{transform:none;box-shadow:none}
 .cel.andamento{background:var(--andamento)}
 .cel.pausa{background:var(--pausa)}
 .cel.incompleto{background:var(--aberta)}   /* falta preencher = não conforme */
+/* Registro administrativo: o quadrado leva a cor do Status da Tela.
+   Verde = em uso, vermelho = desativada, amarelo claro = esperando remanejamento,
+   cinza = ainda sem status marcado. */
+.cel.st-uso{background:var(--conforme)}
+.cel.st-des{background:var(--aberta)}
+.cel.st-rem{background:#FEF08A;color:#3F3A06}
+.cel.st-nenhum{background:var(--vazio);color:#475569}
 /* A legenda deixou de ser rótulo de cor e passou a carregar número: por isso
    ela subiu de tamanho e o percentual vem primeiro, grande, com o nome do
    estado embaixo. É a linha que responde "como está a frota" de relance. */
@@ -437,6 +444,7 @@ html.perfil-observador .mapa .cel:focus-visible{transform:none;box-shadow:none}
   display:block;font-size:17px;font-weight:800;letter-spacing:-.03em;color:var(--tinta);
   font-variant-numeric:tabular-nums;line-height:1.05;
 }
+.legenda i span em{font-style:normal}
 .legenda i span{
   display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
   color:var(--tinta3);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -614,6 +622,20 @@ html[data-tema="escuro"] .tag.pausa{color:#A99BF5}
 .foto-bts .bt{padding:8px 12px;font-size:13px}
 /* As duas etiquetas da substituição são um par: lado a lado ocupam uma faixa
    em vez de duas, e continuam legíveis porque cada uma é só prévia e botão. */
+/* Status da Tela na ficha administrativa: três botões coloridos, um por situação.
+   Tocar no botão marcado desmarca. */
+.stadm-grupo{display:flex;flex-direction:column;gap:5px}
+.stadm-bt{
+  display:flex;align-items:center;gap:7px;text-align:left;width:100%;
+  padding:6px 9px;border-radius:9px;border:2px solid var(--borda);background:var(--carta);
+  color:var(--tinta);font-size:12px;font-weight:700;line-height:1.15;
+}
+.stadm-bt i{width:12px;height:12px;border-radius:4px;flex:0 0 auto;background:var(--c)}
+.stadm-bt[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.stadm-bt[aria-pressed="true"] i{background:#fff}
+.stadm-bt.amar[aria-pressed="true"]{color:#3F3A06;border-color:#CAAA0A}
+.stadm-bt.amar[aria-pressed="true"] i{background:#3F3A06}
+html.perfil-observador .stadm-bt{pointer-events:none}
 /* No celular o ICCID (20 dígitos) não cabe em meia linha: ocupa a linha inteira. */
 @media(max-width:559px){
   .campo.campo-iccid{grid-column:1/-1}
@@ -842,6 +864,8 @@ html[data-tema="escuro"] .pr-ok{color:#4ADE9E}
 .seg[aria-pressed="true"] span{color:#475569}
 .seg.bom[aria-pressed="true"]{background:var(--conforme);box-shadow:0 2px 8px rgba(14,159,110,.34)}
 .seg.ruim[aria-pressed="true"]{background:var(--aberta);box-shadow:0 2px 8px rgba(239,72,39,.34)}
+.seg.amar[aria-pressed="true"]{background:#FEF08A;box-shadow:0 2px 8px rgba(202,170,10,.34)}
+.seg.amar[aria-pressed="true"] b,.seg.amar[aria-pressed="true"] span{color:#3F3A06}
 .seg.bom[aria-pressed="true"] b,
 .seg.ruim[aria-pressed="true"] b{color:#fff}
 .seg.bom[aria-pressed="true"] span,
@@ -1504,8 +1528,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
       </div>
       <div class="pilula" id="pilulaCad" role="group" aria-label="Filtrar por registro administrativo">
         <button class="seg" data-f="cad" data-v="" aria-pressed="true"><b id="cadT">0</b><span>Bens</span></button>
-        <button class="seg bom" data-f="cad" data-v="sim" aria-pressed="false"><b id="cadS">0</b><span>Conformes</span></button>
-        <button class="seg ruim" data-f="cad" data-v="nao" aria-pressed="false"><b id="cadN">0</b><span>Não conf.</span></button>
+        <button class="seg bom" data-f="st" data-v="uso" aria-pressed="false"><b id="stU">0</b><span>Em uso</span></button>
+        <button class="seg ruim" data-f="st" data-v="desativada" aria-pressed="false"><b id="stD">0</b><span>Desativ.</span></button>
+        <button class="seg amar" data-f="st" data-v="remanejamento" aria-pressed="false"><b id="stR">0</b><span>Remanej.</span></button>
+        <button class="seg" data-f="cad" data-v="nao" aria-pressed="false"><b id="cadN">0</b><span>A preencher</span></button>
       </div>
       <div class="criterios" id="criterios" hidden>
         <p>O que conta como cadastrado — um critério por vez</p>
@@ -1513,8 +1539,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
       </div>
       <div class="mapa" id="mapaCad"></div>
       <div class="legenda">
-        <i style="--c:var(--conforme)"><span><b id="pctCadS">0%</b>Cadastrados</span></i>
-        <i style="--c:var(--aberta)"><span><b id="pctCadN">0%</b>Não cadastrados</span></i>
+        <i style="--c:var(--conforme)"><span><b id="pctStU">0%</b>Em uso</span></i>
+        <i style="--c:var(--aberta)"><span><b id="pctStD">0%</b>Desativada</span></i>
+        <i style="--c:#FEF08A"><span><b id="pctStR">0%</b>Esperando remanej.</span></i>
+        <i style="--c:var(--vazio)"><span><b id="pctStN">0%</b>Sem status</span></i>
       </div>
     </section>
 
@@ -1530,8 +1558,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
       </div>
       <div class="mapa" id="mapaTec"></div>
       <div class="legenda">
-        <i style="--c:var(--conforme)"><span><b id="pctTecS">0%</b>Sem ocorrência registrada</span></i>
-        <i style="--c:var(--aberta)"><span><b id="pctTecN">0%</b>Com ocorrência registrada</span></i>
+        <i id="legTecS" style="--c:var(--conforme)"><span><b id="pctTecS">0%</b><em id="rotTecS">Sem ocorrência registrada</em></span></i>
+        <i id="legTecN" style="--c:var(--aberta)"><span><b id="pctTecN">0%</b><em id="rotTecN">Com ocorrência registrada</em></span></i>
       </div>
     </section>
   </div>
@@ -1555,7 +1583,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
     <div class="lista" id="lista"></div>
   </section>
 
-  <p class="rodape-versao">BusaoEasy 8.1 · build 43</p>
+  <p class="rodape-versao">BusaoEasy 8.1 · build 44</p>
 </main>
 
 <div class="telao" id="telao">
@@ -1976,6 +2004,7 @@ let EMAILS_REL = [];
 let USUARIOS = [];   // quem tem acesso: vem do banco
 
 let fCad = "";   // "" todos | "sim" cadastrados | "nao" falta preencher
+let fSt  = "";   // Status da Tela: "" todos | "uso" | "desativada" | "remanejamento"
 let fTec = "";   // "" todos | "sim" sem problemas | "nao" com O.S aberta
 let fEmpresa = "";   // "" todas as empresas | nome da empresa escolhida
 let assunto = "adm";   // qual conjunto de colunas a lista de baixo mostra
@@ -2078,6 +2107,7 @@ function carregar(){
           });
         }
         BENS.forEach(chipsDaPlanilha);
+        BENS.forEach(lerStTela);
         if(d.marca) Nuvem.marca = d.marca;
         if(Array.isArray(d.fila)) Nuvem.fila = new Set(d.fila);
         if(Array.isArray(d.atividades)) ATIVIDADES = d.atividades;
@@ -2355,6 +2385,18 @@ function faltando(b){
 
 function cadastroCompleto(b){ return faltando(b).length === 0; }
 
+/* Status da Tela (registro administrativo): é um dado à parte do cadastro e do
+   estado técnico. Vazio = ainda não marcado. */
+const STATUS_ADM = [
+  {v:"uso",           r:"Tela em uso",                  cls:"st-uso", cor:"var(--conforme)"},
+  {v:"desativada",    r:"Tela desativada",              cls:"st-des", cor:"var(--aberta)"},
+  {v:"remanejamento", r:"Tela esperando remanejamento", cls:"st-rem", cor:"#FEF08A"}
+];
+function statusAdm(b){ return STATUS_ADM.find(x => x.v === (b && b.stTela)) || null; }
+/* O Status da Tela vai para o banco dentro de det (det.stTela), junto com o resto da
+   TV, como a marcação do Modo Sistemas de Operação (det.op): sem coluna nova. */
+function lerStTela(b){ b.stTela = String((b.det && b.det.stTela) || ""); return b.stTela; }
+
 /* Numeração da O.S: sempre o maior já existente mais um. Não é retroativa —
    nunca renumera nem reaproveita número de ocorrência encerrada. */
 /* Só quem executa aparece como responsável. Observador não entra. */
@@ -2574,6 +2616,7 @@ const Nuvem = {
       b.imgMonitor = rb.imgMonitor||"";
       b.imgMonitor2 = rb.imgMonitor2||"";
       b.det = lerDet(rb.det);
+      lerStTela(b);
       b.cadastradoPor = rb.cadastradoPor||"";
       b.atualizadoEm = rb.atualizadoEm||"";
       /* A base pode chegar sem o chip (coluna ainda vazia): o da planilha
@@ -2850,13 +2893,17 @@ const Nuvem = {
    7. RESUMO E MAPA
    ============================================================ */
 function desenharResumo(){
-  let cadS = 0, tecS = 0;
+  let cadS = 0, tecS = 0, stU = 0, stD = 0, stR = 0;
   BENS.forEach(b => {
     if(cadastroCompleto(b)) cadS++;
+    if(b.stTela === "uso") stU++;
+    else if(b.stTela === "desativada") stD++;
+    else if(b.stTela === "remanejamento") stR++;
     if(!ocorrenciaCorrente(b)) tecS++;
   });
   const n = BENS.length;
-  $("#cadT").textContent = n;  $("#cadS").textContent = cadS;  $("#cadN").textContent = n - cadS;
+  $("#cadT").textContent = n;  $("#cadN").textContent = n - cadS;
+  $("#stU").textContent = stU;  $("#stD").textContent = stD;  $("#stR").textContent = stR;
   $("#tecT").textContent = n;  $("#tecS").textContent = tecS;  $("#tecN").textContent = n - tecS;
 
   /* Percentual sobre a frota inteira, não sobre o que está filtrado: a legenda
@@ -2868,14 +2915,21 @@ function desenharResumo(){
     const v = q * 100 / n;
     return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/,"").replace(".",",") + "%";
   };
-  $("#pctCadS").textContent = pct(cadS);
-  $("#pctCadN").textContent = pct(n - cadS);
+  $("#pctStU").textContent = pct(stU);
+  $("#pctStD").textContent = pct(stD);
+  $("#pctStR").textContent = pct(stR);
+  $("#pctStN").textContent = pct(n - stU - stD - stR);
   $("#pctTecS").textContent = pct(tecS);
   $("#pctTecN").textContent = pct(n - tecS);
-  document.querySelectorAll("#pilulaCad .seg").forEach(s =>
-    s.setAttribute("aria-pressed", s.dataset.v === fCad));
+  document.querySelectorAll("#pilulaCad .seg").forEach(s => {
+    const ativo = s.dataset.f === "st" ? s.dataset.v === fSt
+                : s.dataset.v === "" ? (!fCad && !fSt)
+                : s.dataset.v === fCad;
+    s.setAttribute("aria-pressed", ativo);
+  });
   document.querySelectorAll("#pilulaTec .seg").forEach(s =>
     s.setAttribute("aria-pressed", s.dataset.v === fTec));
+  SisOp.legenda();
 }
 
 /* Dois quadros, duas perguntas independentes.
@@ -2923,11 +2977,12 @@ function desenharMapas(){
     const completo = cadastroCompleto(b);
     const falta = faltando(b);
     if(!completo) nCad++;
-    const foraCad = fCad && (fCad === "sim") !== completo ? " fora" : "";
-    const tCad = `TV ${b.n}${b.onibus?` · ônibus ${b.onibus}`:""} · ` + (completo
+    const sa = statusAdm(b);
+    const foraCad = ((fCad && (fCad === "sim") !== completo) || (fSt && b.stTela !== fSt)) ? " fora" : "";
+    const tCad = `TV ${b.n}${b.onibus?` · ônibus ${b.onibus}`:""} · ` + (sa ? sa.r : "sem status da tela") + " · " + (completo
       ? "cadastro completo"
       : "falta preencher: " + falta.map(x => x.r.replace(/^Nº /,"")).join(", "));
-    cad.push(`<button class="cel ${completo?"conforme":"incompleto"}${foraCad}" data-i="${i}"
+    cad.push(`<button class="cel ${sa ? sa.cls : "st-nenhum"}${foraCad}" data-i="${i}"
       title="${esc(tCad)}" aria-label="${esc(tCad)}">${conteudoCel(b)}</button>`);
 
     const o = ocorrenciaCorrente(b);
@@ -2958,6 +3013,7 @@ function filtrados(){
   return BENS.map((b,i)=>({b,i})).filter(({b}) => {
     if(!daEmpresa(b)) return false;            // empresa escolhida na barra
     if(fCad && (fCad === "sim") !== cadastroCompleto(b)) return false;
+    if(fSt && b.stTela !== fSt) return false;
     if(fTec && (fTec === "sim") !== !ocorrenciaCorrente(b)) return false;
     if(!t) return true;
     /* Igualdade total, campo por campo — não pedaço dentro de uma frase. A
@@ -2979,6 +3035,7 @@ function tituloDaLista(){
   const p = [];
   if(fCad === "sim") p.push("cadastrados");
   if(fCad === "nao") p.push("a cadastrar");
+  if(fSt) p.push((STATUS_ADM.find(x => x.v === fSt) || {r:fSt}).r.toLowerCase());
   if(fTec === "sim") p.push("sem ocorrência registrada");
   if(fTec === "nao") p.push("com ocorrência registrada");
   return p.length ? p.join(" · ") : "Bens";
@@ -3356,6 +3413,38 @@ const SisOp = {
     const o = this.op(b);
     return {fonte: o.st ? "manual" : "", sis: o.sis || "", st: o.st || "", em: o.em || "", por: o.por || "", az: null};
   },
+  /* No Modo Sistemas de Operação a legenda do estado técnico troca de assunto:
+     mostra as telas online e offline, e só conta as TVs marcadas como
+     "Tela em uso" no registro administrativo. Online inclui offline até 24 h
+     (a mesma regra do verde). A base da porcentagem são as telas em uso. */
+  legenda(){
+    const rS = $("#rotTecS"), rN = $("#rotTecN"), pS = $("#pctTecS"), pN = $("#pctTecN");
+    const iS = $("#legTecS"), iN = $("#legTecN");
+    if(!rS || !rN || !pS || !pN) return;
+    if(!this.ligado()){
+      rS.textContent = "Sem ocorrência registrada"; rN.textContent = "Com ocorrência registrada";
+      if(iS) iS.style.setProperty("--c", "var(--conforme)");
+      if(iN) iN.style.setProperty("--c", "var(--aberta)");
+      return;
+    }
+    let uso = 0, on = 0, off = 0;
+    BENS.forEach(b => {
+      if(b.stTela !== "uso") return;
+      uso++;
+      const o = this.sit(b);   /* AZSign quando há player; senão a marcação à mão */
+      if(o.st === "on") on++;
+      else if(o.st === "off"){ if(this.dias(o.em) <= this.HORAS_VERDE / 24) on++; else off++; }
+    });
+    const pct = q => {
+      if(!uso) return "0%";
+      return (Math.round(q * 1000 / uso) / 10).toFixed(1).replace(/\.0$/,"").replace(".",",") + "%";
+    };
+    rS.textContent = "Telas online"; rN.textContent = "Telas offline";
+    pS.textContent = pct(on); pN.textContent = pct(off);
+    if(iS) iS.style.setProperty("--c", "#86EFAC");
+    if(iN) iN.style.setProperty("--c", "#9CA3AF");
+    pS.title = `${on} de ${uso} telas em uso`; pN.title = `${off} de ${uso} telas em uso`;
+  },
   atrasadas(){ return BENS.filter(b => { const o = this.sit(b); return o.st === "off" && this.dias(o.em) > this.DIAS; }); },
   ligar(sim){
     document.documentElement.classList.toggle("modo-sisop", sim);
@@ -3385,6 +3474,7 @@ const SisOp = {
     });
     this.infoAz();
     this.avisar();
+    this.legenda();
   },
   /* Linha da legenda: quando o carteiro conferiu o AZSign pela última vez. */
   infoAz(){
@@ -3757,7 +3847,12 @@ function abrirFicha(i, contexto){
       <div class="campos">
         ${TODAS_AS_COLUNAS.map(c => {
           if(c.c === "n")
-            return `<div class="campo"><label>${esc(c.r)}</label><input id="f_n" value="${esc(b.n)}" readonly></div>`;
+            return `<div class="campo"><label>${esc(c.r)}</label><input id="f_n" value="${esc(b.n)}" readonly></div>
+            <div class="campo"><label>Status da Tela</label>
+              <input type="hidden" id="f_stTela" value="${esc(b.stTela||"")}">
+              <div class="stadm-grupo" role="group" aria-label="Status da Tela">
+                ${STATUS_ADM.map(x => `<button type="button" class="stadm-bt${x.v==="remanejamento"?" amar":""}" data-v="${x.v}" style="--c:${x.cor}" aria-pressed="${b.stTela===x.v}"><i></i>${esc(x.r)}</button>`).join("")}
+              </div></div>`;
           if(c.c === "empresa")
             return `<div class="campo"><label>${esc(c.r)}</label>
               <select id="f_empresa">${opcoes([""].concat(LISTA_EMPRESAS)
@@ -3930,15 +4025,15 @@ const ModoTV = (() => {
         </div>
       </section>
       <aside class="mtv-lado">
+        <div class="mtv-cont">
+          <div class="k"><b id="mtvOk">0</b><span>telas em uso</span></div>
+          <div class="v"><b id="mtvProb">0</b><span>telas desativadas / esperando remanejamento</span></div>
+          <div class="a"><b id="mtvMat">0</b><span>esperando material</span></div>
+        </div>
         <div class="mtv-gar">
           <div class="rot">Última garagem visitada pela ${TECNICA}</div>
           <div class="nome" id="mtvGar">—</div>
           <div class="det" id="mtvGarDet"></div>
-        </div>
-        <div class="mtv-cont">
-          <div class="k"><b id="mtvOk">0</b><span>tudo ok</span></div>
-          <div class="v"><b id="mtvProb">0</b><span>com problema</span></div>
-          <div class="a"><b id="mtvMat">0</b><span>esperando material</span></div>
         </div>
         <div class="mtv-feed"><h3>Últimas atualizações da ${TECNICA}</h3><ul id="mtvFeed"></ul></div>
       </aside>
@@ -4028,8 +4123,14 @@ const ModoTV = (() => {
     raiz.querySelector("#mtvSisD2").textContent = sis.d2;
     raiz.querySelector("#mtvSisD3").textContent = sis.d3;
     raiz.querySelector("#mtvSisNM").textContent = sis.nm;
-    raiz.querySelector("#mtvOk").textContent = ok;
-    raiz.querySelector("#mtvProb").textContent = pr;
+    /* Quadrados de cima: vêm do Status da Tela do registro administrativo. */
+    let emUso = 0, desat = 0;
+    BENS.forEach(b => {
+      if(b.stTela === "uso") emUso++;
+      else if(b.stTela === "desativada" || b.stTela === "remanejamento") desat++;
+    });
+    raiz.querySelector("#mtvOk").textContent = emUso;
+    raiz.querySelector("#mtvProb").textContent = desat;
     raiz.querySelector("#mtvMat").textContent = mt;
 
     const gar = raiz.querySelector("#mtvGar"), det = raiz.querySelector("#mtvGarDet");
@@ -4169,6 +4270,13 @@ function salvarFicha(){
     editaveis.forEach(c => { b[c.c] = v("f_" + c.c); });
     b.onibus = normalizarOnibus(b.onibus);
     if(!b.empresa) b.empresa = empresaDoOnibus(b.onibus);
+  }
+  if(el("f_stTela")){
+    const nv = v("f_stTela");
+    if(nv !== String(b.stTela||"")) carimbo(b, "cadastradoPor");
+    b.stTela = nv;
+    b.det = b.det || {};
+    if(nv) b.det.stTela = nv; else delete b.det.stTela;
   }
   if("monitor" in rascunhoFoto) b.imgMonitor = rascunhoFoto.monitor;
   if("monitor2" in rascunhoFoto) b.imgMonitor2 = rascunhoFoto.monitor2;
@@ -7106,11 +7214,23 @@ document.addEventListener("click", ev => {
   if(ev.target.closest("#btFecharDoc")){ fecharVisor(); return; }
   if(ev.target.closest("#btCompartilhar")){ enviarRelatorio(); return; }
 
+  const sbt = ev.target.closest(".stadm-bt");
+  if(sbt){
+    if(ehObservador()) return;
+    const campo = $("#f_stTela");
+    const ja = sbt.getAttribute("aria-pressed") === "true";
+    campo.value = ja ? "" : sbt.dataset.v;
+    sbt.parentNode.querySelectorAll(".stadm-bt").forEach(x =>
+      x.setAttribute("aria-pressed", String(!ja && x === sbt)));
+    return;
+  }
+
   const seg = ev.target.closest(".seg");
   if(seg){
     const v = seg.dataset.v;
-    if(seg.dataset.f === "cad") fCad = (fCad === v) ? "" : v;
-    else                        fTec = (fTec === v) ? "" : v;
+    if(seg.dataset.f === "st")       { fSt = (fSt === v) ? "" : v; fCad = ""; }
+    else if(seg.dataset.f === "cad") { fCad = (v === "" || fCad === v) ? "" : v; fSt = ""; }
+    else                              fTec = (fTec === v) ? "" : v;
     redesenhar();
     return;
   }

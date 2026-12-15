@@ -431,6 +431,9 @@ html.perfil-observador .mapa .cel:focus-visible{transform:none;box-shadow:none}
 .cel.st-des{background:var(--aberta)}
 .cel.st-rem{background:#FEF08A;color:#3F3A06}
 .cel.st-nenhum{background:var(--vazio);color:#475569}
+/* Estado técnico: tela desativada ou esperando remanejamento aparece bem fraquinha. */
+.cel.fora-uso{opacity:.16}
+.cel.fora-uso:hover,.cel.fora-uso:focus-visible{opacity:.9}
 /* A legenda deixou de ser rótulo de cor e passou a carregar número: por isso
    ela subiu de tamanho e o percentual vem primeiro, grande, com o nome do
    estado embaixo. É a linha que responde "como está a frota" de relance. */
@@ -1583,7 +1586,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
     <div class="lista" id="lista"></div>
   </section>
 
-  <p class="rodape-versao">BusaoEasy 8.1 · build 44</p>
+  <p class="rodape-versao">BusaoEasy 8.1 · build 46</p>
 </main>
 
 <div class="telao" id="telao">
@@ -2949,16 +2952,21 @@ function conteudoCel(b){
 function desenharEmpresas(){
   const barra = $("#barraEmpresas");
   if(!barra) return;
+  /* Os números das empresas contam só as telas em uso (Status da Tela do
+     registro administrativo). A empresa continua na barra mesmo com zero. */
   const conta = {};
+  let totalUso = 0;
   BENS.forEach(b => {
     const e = String(b.empresa || "").trim();
-    if(e) conta[e] = (conta[e] || 0) + 1;
+    if(!e) return;
+    conta[e] = conta[e] || 0;
+    if(b.stTela === "uso"){ conta[e]++; totalUso++; }
   });
   const nomes = Object.keys(conta).sort((a,b) => a.localeCompare(b, "pt"));
   if(!nomes.length){ barra.innerHTML = ""; return; }
 
   barra.innerHTML =
-    `<button class="emp${fEmpresa===""?" on":""}" data-emp="">Todas as empresas <em>${BENS.length}</em></button>` +
+    `<button class="emp${fEmpresa===""?" on":""}" data-emp="">Todas as empresas <em>${totalUso}</em></button>` +
     nomes.map(n => `<button class="emp${fEmpresa===n?" on":""}" data-emp="${esc(n)}">${esc(n)} <em>${conta[n]}</em></button>`).join("");
 }
 
@@ -2993,7 +3001,8 @@ function desenharMapas(){
     const tTec = `TV ${b.n}${b.onibus?` · ônibus ${b.onibus}`:""} · ` + (o
       ? `${o.statusAnd || "Aberta"}${o.os?` ${o.os}`:""}${o.nc?` · ${o.nc}`:""}`
       : "sem ocorrência registrada") + (pedidoAberto(o) ? ` · AGUARDANDO COMPRA: ${pedidoResumo(o)}` : "");
-    tec.push(`<button class="cel ${o?"aberta":"conforme"}${foraTec}${compra}" data-i="${i}"
+    const semUso = (b.stTela === "desativada" || b.stTela === "remanejamento") ? " fora-uso" : "";
+    tec.push(`<button class="cel ${o?"aberta":"conforme"}${foraTec}${compra}${semUso}" data-i="${i}"
       title="${esc(tTec)}" aria-label="${esc(tTec)}">${conteudoCel(b)}</button>`);
   });
 

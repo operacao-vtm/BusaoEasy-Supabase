@@ -5,3 +5,6 @@ wrangler.jsonc
 *.gs
 *.txt
 *.md
+.github
+automacao
+*.py

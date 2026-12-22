@@ -1,0 +1,38 @@
+name: Sincronizar planilha -> BusaoEasy
+
+on:
+  schedule:
+    - cron: "0 21 * * *"     # 17h em Manaus (UTC-4), todo dia
+  workflow_dispatch:          # botão "Run workflow" para rodar na hora
+    inputs:
+      gravar:
+        description: "Gravar no banco? (não = só prévia)"
+        type: boolean
+        default: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ler planilha e atualizar as telas
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.gravar }}" = "true" ]; then
+            python3 automacao/sincronizar_planilha.py --gravar | tee relatorio.txt
+          else
+            python3 automacao/sincronizar_planilha.py | tee relatorio.txt
+          fi
+      - name: Guardar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-${{ github.run_number }}
+          path: relatorio.txt
+          retention-days: 30

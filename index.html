@@ -239,6 +239,9 @@ html.acesso-travado .item-modo{display:none}
 .mtv-tit div{font-size:18px;color:#7FA3A8;margin-top:8px}
 .mtv-dir{margin-left:auto;display:flex;align-items:center;gap:26px}
 .mtv-relogio{font-size:52px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.mtv-data{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;color:#A9C7CB}
+.mtv-data b{font-size:26px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.mtv-data span{font-size:17px}
 .mtv-sinal{display:flex;align-items:center;gap:12px;border:1px solid #1D4B55;background:#0E2E35;border-radius:999px;
   padding:10px 20px 10px 14px;font-size:19px;color:#A9C7CB;min-width:300px}
 .mtv-sinal.erro{color:#FF8A6B;border-color:#7a2a1c}
@@ -4037,6 +4040,7 @@ const ModoTV = (() => {
             <svg class="mtv-anel" viewBox="0 0 30 30" aria-hidden="true"><circle class="f" cx="15" cy="15" r="12"/><circle class="p" id="mtvAnel" cx="15" cy="15" r="12"/></svg>
             <span id="mtvSinalTxt">Conferindo…</span>
           </div>
+          <div class="mtv-data" id="mtvData"><b id="mtvDataDia">--/--/----</b><span id="mtvDataSem"></span></div>
           <div class="mtv-relogio" id="mtvRelogio">--:--</div>
           <button type="button" class="mtv-sair" id="mtvSair" title="Sair do Modo TV (Esc)" aria-label="Sair do Modo TV">×</button>
         </div>
@@ -4229,6 +4233,9 @@ const ModoTV = (() => {
       : "Próxima conferência em " + Math.max(1, Math.ceil((CICLO - dec)/1000)) + " s";
     const d = new Date();
     raiz.querySelector("#mtvRelogio").textContent = doisDig(d.getHours()) + ":" + doisDig(d.getMinutes());
+    raiz.querySelector("#mtvDataDia").textContent = doisDig(d.getDate()) + "/" + doisDig(d.getMonth()+1) + "/" + d.getFullYear();
+    const sem = d.toLocaleDateString("pt-BR", {weekday:"long"});
+    raiz.querySelector("#mtvDataSem").textContent = sem.charAt(0).toUpperCase() + sem.slice(1);
     quadro = requestAnimationFrame(quadroAnel);
   }
 

@@ -4005,8 +4005,9 @@ function abrirFicha(i, contexto){
    As 200 TVs em tela cheia, conferindo a planilha a cada 5 segundos.
    Vermelho brilhando: problema aberto. Azul brilhando: pedido de material
    em aberto (o mesmo azul do ponto de compra). Verde: tudo ok.
-   À direita, a última garagem visitada pela Carlene: a empresa do ônibus
-   da última TV que ela alterou, e as últimas atualizações dela.
+   À direita, a última garagem visitada, pela data mais recente das
+   observações da planilha de campo (sem ela, a empresa da última TV que a
+   Carlene alterou), e as últimas atualizações dela.
    Só mostra: nada é gravado por aqui.
    ============================================================ */
 const ModoTV = (() => {
@@ -4061,7 +4062,7 @@ const ModoTV = (() => {
           <div class="a"><b id="mtvMat">0</b><span>esperando material</span></div>
         </div>
         <div class="mtv-gar">
-          <div class="rot">Última garagem visitada pela ${TECNICA}</div>
+          <div class="rot">Última garagem visitada</div>
           <div class="nome" id="mtvGar">—</div>
           <div class="det" id="mtvGarDet"></div>
         </div>
@@ -4117,6 +4118,28 @@ const ModoTV = (() => {
     return ev.filter(e => e.t).sort((x,y) => String(y.t).localeCompare(String(x.t)));
   }
 
+  /* Última garagem visitada, pela planilha de campo: a aba (garagem) com a
+     observação de data mais recente. A automação das 7h grava em cada TV a
+     última observação dela (det.obsPlanilha: texto, data, aba). Empate na
+     data: fica a garagem com mais TVs anotadas nesse dia. */
+  const NOME_GARAGEM = {"EUCATUR":"Eucatur","VEGA":"Vega","EXPRESSO":"Expresso",
+    "VIA VERDE":"Via Verde","LÍDER":"Líder","SÃO PEDRO":"São Pedro"};
+  function visitaDaPlanilha(){
+    let maior = "", porAba = {};
+    BENS.forEach(b => {
+      const ob = b.det && b.det.obsPlanilha;
+      if(!ob || !/^\d{4}-\d{2}-\d{2}$/.test(ob.data||"") || !ob.aba) return;
+      if(ob.data > maior){ maior = ob.data; porAba = {}; }
+      if(ob.data === maior) (porAba[ob.aba] = porAba[ob.aba] || []).push(String(b.n));
+    });
+    const abas = Object.keys(porAba);
+    if(!abas.length) return null;
+    abas.sort((a, b) => porAba[b].length - porAba[a].length);
+    const aba = abas[0];
+    return {garagem: NOME_GARAGEM[aba] || aba, data: maior.split("-").reverse().join("/"),
+            tvs: porAba[aba].sort((a, b) => a - b)};
+  }
+
   function pintar(){
     if(!raiz) return;
     const ev = daTecnica();
@@ -4164,7 +4187,12 @@ const ModoTV = (() => {
     raiz.querySelector("#mtvMat").textContent = mt;
 
     const gar = raiz.querySelector("#mtvGar"), det = raiz.querySelector("#mtvGarDet");
-    if(ev.length){
+    const vp = visitaDaPlanilha();
+    if(vp){
+      gar.textContent = vp.garagem; gar.classList.remove("vazio");
+      const tvs = vp.tvs.length > 6 ? vp.tvs.slice(0,6).join(", ") + "…" : vp.tvs.join(", ");
+      det.innerHTML = `Planilha de <b>${esc(vp.data)}</b> · ${vp.tvs.length} ${vp.tvs.length === 1 ? "TV" : "TVs"}: <b>${esc(tvs)}</b>`;
+    } else if(ev.length){
       const b = ev[0].b;
       const g = String(b.empresa||"").trim() || empresaDoOnibus(b.onibus) || "Sem garagem";
       gar.textContent = g; gar.classList.remove("vazio");

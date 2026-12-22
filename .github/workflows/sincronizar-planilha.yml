@@ -2,7 +2,7 @@ name: Sincronizar planilha -> BusaoEasy
 
 on:
   schedule:
-    - cron: "0 21 * * *"     # 17h em Manaus (UTC-4), todo dia
+    - cron: "0 11 * * *"     # 7h em Manaus (UTC-4), todo dia
   workflow_dispatch:          # botão "Run workflow" para rodar na hora
     inputs:
       gravar:

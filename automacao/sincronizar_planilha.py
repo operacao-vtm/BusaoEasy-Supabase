@@ -2,7 +2,7 @@
 """
 BusaoEasy · Sincroniza a planilha de campo (Google Sheets) com o cadastro das TVs.
 
-Roda todo dia às 17h (Manaus) pelo GitHub Actions. Regra: a planilha vence.
+Roda todo dia às 7h (Manaus) pelo GitHub Actions. Regra: a planilha vence.
   TELA       -> n (nº da TV, chave da tabela busao_bens)
   VEÍCULO    -> onibus  (completa o zero que o Excel come: 414001 -> 0414001)
   LINHA      -> linha

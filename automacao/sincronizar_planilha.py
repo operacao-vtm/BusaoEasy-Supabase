@@ -6,7 +6,7 @@ Roda todo dia às 17h (Manaus) pelo GitHub Actions. Regra: a planilha vence.
   TELA       -> n (nº da TV, chave da tabela busao_bens)
   VEÍCULO    -> onibus  (completa o zero que o Excel come: 414001 -> 0414001)
   LINHA      -> linha
-  BOX        -> box     ("127" vira "BUS 127")
+  BOX        -> box     (como está na planilha; "BUS 16" vira "BUS 016")
   TOMBO      -> tombo
   empresa    -> sai do prefixo do ônibus, igual ao site
   OBSERVAÇÕES <data> -> det.obsPlanilha (a observação mais recente, com a data)
@@ -51,8 +51,6 @@ def empresa_do_onibus(v):
 
 def norm_box(v):
     t = limpo(v)
-    if re.fullmatch(r"\d{1,3}", t):
-        return "BUS " + t.zfill(3)
     m = re.fullmatch(r"(?i)bus\s*(\d+)", t)
     return f"BUS {m.group(1).zfill(3)}" if m else t
 

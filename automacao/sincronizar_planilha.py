@@ -130,8 +130,9 @@ def supabase(metodo, caminho, corpo=None):
     url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/" + caminho
     chave = os.environ["SUPABASE_SERVICE_KEY"]
     req = urllib.request.Request(url, method=metodo, data=None if corpo is None else json.dumps(corpo).encode(),
-        headers={"apikey": chave, "Authorization": "Bearer " + chave,
-                 "Content-Type": "application/json", "Prefer": "return=minimal"})
+        headers={"apikey": chave, "Content-Type": "application/json", "Prefer": "return=minimal"})
+    if chave.startswith("eyJ"):   # chave antiga (service_role, JWT); a nova sb_secret_ vai só no apikey
+        req.add_header("Authorization", "Bearer " + chave)
     with urllib.request.urlopen(req, timeout=60) as r:
         dados = r.read()
         return json.loads(dados) if dados else None

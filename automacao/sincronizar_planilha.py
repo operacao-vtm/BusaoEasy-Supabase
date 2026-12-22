@@ -122,6 +122,43 @@ def ler_planilha():
             tvs[n] = reg
     return tvs, avisos
 
+# ---------------------------------------------------------------------------
+# O.S. automática com pedido de material
+# Lê a observação mais recente de cada TV. Se ela pede troca de material
+# (tela vazada/quebrada, inversor com defeito etc.), abre uma O.S. "Troca de
+# material" já em "Requisição de material", com o pedido solicitado.
+# Não abre se a TV já tem O.S. aberta, nem duas vezes para a mesma observação.
+# ---------------------------------------------------------------------------
+AUTOR = "Automação planilha"
+# Se a observação diz que já foi resolvido, não abre.
+FEITO = re.compile(r"\b(colocad[oa]|substitu[ií]d[oa]|trocad[oa]|corrigid[oa]|refeit[oa]|reaperto|resolvid[oa]|tudo ok)\b", re.I)
+REGRAS = [  # (padrão na observação, produto do pedido)
+    (r"\btela\b.*\b(vazad|quebrad|trincad|listra|manchad|riscad)|\b(vazad|quebrad|trincad)\w*\b.*\btela\b|\bsem tela\b", "Tela (monitor)"),
+    (r"\binversor\b.*\b(defeito|sem sinal|n[ãa]o liga|luz vermelha|queimad|n[ãa]o serve|subu?stitu)|\bsem inversor\b", "Inversor"),
+    (r"\bfonte\w*\s+(do\s+)?box\b.*\b(trocar|danificad|queimad)|\b(trocar|falta)\s+fonte\w*\s+(do\s+)?box\b", "Fonte do box"),
+    (r"\bfalta\s+fonte\s+do\s+monitor\b|\bfonte\s+do\s+monitor\b.*\b(danificad|queimad|trocar)", "Fonte do monitor"),
+    (r"\bnecess[aá]rio\s+(cabo\s+)?hdmi\b|\bnecess[aá]rio\s+cabo\s+de\s+imagem\b", "Cabo HDMI"),
+    (r"\bsem tampa\b", "Tampa da tela"),
+    (r"\bfalta\s+bus\b", "TV Box (BUS)"),
+]
+
+def material_da_obs(texto):
+    """Devolve a lista de produtos que a observação pede (vazia se nada)."""
+    t = texto.lower()
+    itens = []
+    for padrao, produto in REGRAS:
+        m = re.search(padrao, t)
+        if not m:
+            continue
+        # "colocado tela nova", "trocado tela": a ação já foi feita, salvo se
+        # a mesma frase ainda pede outra coisa.
+        frase = re.split(r"[.;\n]", t[:m.end()])[-1] + t[m.end():].split(".")[0]
+        if FEITO.search(frase) and not re.search(r"necess[aá]ri|falta|sem |defeito|n[ãa]o", frase):
+            continue
+        if produto not in itens:
+            itens.append(produto)
+    return itens
+
 CAMPOS = ("onibus", "empresa", "linha", "box", "tombo")
 
 def supabase(metodo, caminho, corpo=None):
@@ -151,7 +188,18 @@ def main():
     elif gravar:
         sys.exit("Faltam SUPABASE_URL e SUPABASE_SERVICE_KEY para gravar.")
 
-    mudancas = []
+    abertas, maior_os = set(), 0
+    if atuais:
+        for de in range(0, 100000, 1000):
+            parte = supabase("GET", f"busao_ocorrencias?select=bem_n,os,status_and,excluida&order=id&offset={de}&limit=1000")
+            for r in parte:
+                m = re.fullmatch(r"OS-(\d+)", str(r.get("os") or "").strip())
+                if m: maior_os = max(maior_os, int(m.group(1)))   # conta as excluídas: número não se reusa
+                if not r.get("excluida") and r.get("status_and") != "Encerrada":
+                    abertas.add(str(r.get("bem_n")))
+            if len(parte) < 1000: break
+
+    mudancas, novas_os, os_puladas = [], [], []
     agora = datetime.now(timezone.utc).isoformat()
     for n, reg in sorted(tvs.items(), key=lambda x: int(x[0])):
         atual = atuais.get(n)
@@ -169,6 +217,32 @@ def main():
         if "obs" in reg and det.get("obsPlanilha") != reg["obs"]:
             det = dict(det); det["obsPlanilha"] = reg["obs"]
             patch["det"] = det; diffs.append(f"obs ({reg['obs']['data'] or 's/ data'}): {reg['obs']['texto'][:70]}")
+        itens = material_da_obs(reg["obs"]["texto"]) if "obs" in reg else []
+        ja = det.get("osPlanilha") or {}
+        if itens and not (ja.get("data") == reg["obs"]["data"] and ja.get("texto") == reg["obs"]["texto"]):
+            if n in abertas:
+                os_puladas.append(f"TV {n}: já tem O.S. aberta ({', '.join(itens)})")
+            else:
+                maior_os += 1
+                num = f"OS-{maior_os:04d}"
+                ob = reg["obs"]
+                data_br = "/".join(reversed(ob["data"].split("-"))) if ob["data"] else "sem data"
+                novas_os.append({
+                    "id": f"oc_{int(datetime.now().timestamp() * 1000) + len(novas_os)}",
+                    "bem_n": n, "os": num, "tipo": "Troca de material",
+                    "nc": f"Planilha de campo ({ob['aba']}, {data_br}): {ob['texto']}",
+                    "data_abertura": agora[:10], "pri": "Normal",
+                    "status_and": "Aberta", "status_sol": "Requisição de material",
+                    "aguardando_peca": True, "pausa_inicio": agora, "ms_pausado": 0,
+                    "responsavel": "", "aberta_por": AUTOR, "criada_em": agora,
+                    "pedido": {"itens": [{"produto": p, "qtd": 1, "unidade": "un"} for p in itens],
+                               "situacao": "solicitado", "solicitadoEm": agora, "solicitadoPor": AUTOR,
+                               "compradoEm": "", "compradoPor": ""},
+                    "excluida": False, "atualizado_em": agora,
+                })
+                det = dict(det); det["osPlanilha"] = {"data": ob["data"], "texto": ob["texto"], "os": num}
+                patch["det"] = det
+                diffs.append(f"abre {num}: {', '.join(itens)}")
         if patch:
             patch["atualizado_em"] = agora   # faz os aparelhos baixarem a mudança
             mudancas.append((n, patch, diffs))
@@ -176,6 +250,11 @@ def main():
     print(f"\n{len(mudancas)} TVs com mudança:")
     for n, _, diffs in mudancas:
         print(f"  TV {n}: " + " | ".join(diffs))
+    print(f"\n{len(novas_os)} O.S. de material a abrir:")
+    for o in novas_os:
+        print(f"  TV {o['bem_n']} · {o['os']} · " + ", ".join(i["produto"] for i in o["pedido"]["itens"]) + f" · {o['nc'][:90]}")
+    for t in os_puladas:
+        print("  (não abriu) " + t)
     if avisos:
         print(f"\n{len(avisos)} avisos:")
         for a in avisos: print("  - " + a)
@@ -183,12 +262,21 @@ def main():
     if not gravar:
         print("\nPrévia apenas. Nada foi gravado (use --gravar)."); return
     erros = 0
+    # Primeiro as O.S.; a TV só fica marcada (det.osPlanilha) se a O.S. entrou.
+    falhou = set()
+    for o in novas_os:
+        try:
+            supabase("POST", "busao_ocorrencias", o)
+        except Exception as e:
+            erros += 1; falhou.add(o["bem_n"]); print(f"ERRO ao abrir {o['os']} da TV {o['bem_n']}: {e}")
     for n, patch, _ in mudancas:
+        if n in falhou and isinstance(patch.get("det"), dict):
+            patch["det"] = {k: v for k, v in patch["det"].items() if k != "osPlanilha"}
         try:
             supabase("PATCH", f"busao_bens?n=eq.{urllib.parse.quote(n)}", patch)
         except Exception as e:
             erros += 1; print(f"ERRO ao gravar TV {n}: {e}")
-    print(f"\nGravadas {len(mudancas) - erros} de {len(mudancas)} TVs.")
+    print(f"\nGravadas as TVs e {len(novas_os) - len(falhou)} de {len(novas_os)} O.S. Erros: {erros}.")
     if erros: sys.exit(1)
 
 if __name__ == "__main__":

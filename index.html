@@ -1592,7 +1592,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
     <div class="lista" id="lista"></div>
   </section>
 
-  <p class="rodape-versao">BusaoEasy 8.1 · build 46</p>
+  <p class="rodape-versao">BusaoEasy 8.1 · build 47</p>
 </main>
 
 <div class="telao" id="telao">
@@ -3396,6 +3396,13 @@ const AZ = {
       nome: x.nome_player || "", sync: x.sync_status || "", versao: x.app_version || "",
       grupo: x.grupo || "", onibusAz: x.onibus_az || "", empresaAz: x.empresa_az || "", boxAz: x.box_az || "",
       repetidos: +x.repetidos || 1 }; });
+    /* Um box pode atender duas telas do mesmo ônibus e o player se chama
+       "TL 61/62 - ...". A base traz a linha só no primeiro número: o segundo
+       recebe a mesma situação, se não tiver linha própria. */
+    Object.keys(novo).forEach(n => {
+      const m = /^\s*TL\s*(\d+(?:\s*\/\s*\d+)+)/i.exec(novo[n].nome);
+      if(m) m[1].split("/").forEach(t => { const k = String(+t); if(!novo[k]) novo[k] = novo[n]; });
+    });
     const antes = JSON.stringify(this.linhas);
     this.linhas = novo; this.lidoEm = Date.now(); this.guardar();
     return JSON.stringify(novo) !== antes;

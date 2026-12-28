@@ -437,6 +437,13 @@ html.perfil-observador .mapa .cel:focus-visible{transform:none;box-shadow:none}
 /* Estado técnico: tela desativada ou esperando remanejamento aparece bem fraquinha. */
 .cel.fora-uso{opacity:.16}
 .cel.fora-uso:hover,.cel.fora-uso:focus-visible{opacity:.9}
+/* Estado técnico: tela em uso parada há mais de 3 dias e sem ocorrência aberta (build 48).
+   Mesmo cinza com listra do Modo Sistemas de Operação: laranja, vermelha (15 a 29) e roxa (30 ou mais). */
+.cel.parada{padding-bottom:8px;color:#111827}
+.cel.parada *{color:#111827}
+.cel.parada-d1{background:#9CA3AF linear-gradient(to top,#F97316 0 6px,transparent 6px)}
+.cel.parada-d2{background:#9CA3AF linear-gradient(to top,#DC2626 0 6px,transparent 6px)}
+.cel.parada-d3{background:#9CA3AF linear-gradient(to top,#7C3AED 0 6px,transparent 6px)}
 /* A legenda deixou de ser rótulo de cor e passou a carregar número: por isso
    ela subiu de tamanho e o percentual vem primeiro, grande, com o nome do
    estado embaixo. É a linha que responde "como está a frota" de relance. */
@@ -1569,6 +1576,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
       <div class="legenda">
         <i id="legTecS" style="--c:var(--conforme)"><span><b id="pctTecS">0%</b><em id="rotTecS">Sem ocorrência registrada</em></span></i>
         <i id="legTecN" style="--c:var(--aberta)"><span><b id="pctTecN">0%</b><em id="rotTecN">Com ocorrência registrada</em></span></i>
+        <i id="legTecP" style="--c:#9CA3AF"><span><b id="pctTecP">0%</b><em>Parada sem ocorrência</em></span></i>
       </div>
     </section>
   </div>
@@ -1592,7 +1600,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
     <div class="lista" id="lista"></div>
   </section>
 
-  <p class="rodape-versao">BusaoEasy 8.1 · build 47</p>
+  <p class="rodape-versao">BusaoEasy 8.1 · build 48</p>
 </main>
 
 <div class="telao" id="telao">
@@ -2347,6 +2355,30 @@ function ocorrenciaCorrente(b){
   return null;
 }
 
+/* TELA PARADA (build 48): tela EM USO, offline há mais de 3 dias e sem ocorrência
+   aberta conta como não conforme sozinha. Não cria O.S. nem grava nada: é lida da
+   situação do AZSign (ou da marcação à mão, na TV sem player) e some quando a tela
+   volta ou quando o técnico abre a ocorrência. Os dias contam até a última conferência
+   do AZSign, para um aparelho sem sinal não inventar tela parada.
+   Devolve os dias parada, ou 0. */
+function diasParada(b){
+  if(!b || b.stTela !== "uso" || ocorrenciaCorrente(b)) return 0;
+  const s = SisOp.sit(b);
+  if(s.st !== "off") return 0;
+  const ini = Date.parse(s.em || "");
+  if(isNaN(ini)) return 0;
+  const ate = (s.az && Date.parse(s.az.verificado)) || Date.now();
+  const d = (ate - ini) / 86400000;
+  return d > SisOp.DIAS ? d : 0;
+}
+function textoParada(b){
+  const d = diasParada(b);
+  return d ? `Tela offline há ${Math.floor(d)} dias, sem ocorrência aberta` : "";
+}
+function naoConforme(b){ return !!ocorrenciaCorrente(b) || diasParada(b) > 0; }
+/* Quais telas estão paradas agora: serve para saber se o quadro precisa ser redesenhado. */
+function listaParadas(){ return BENS.filter(b => diasParada(b) > 0).map(b => b.n).join(","); }
+
 /* Cadastro completo é o bloco INFORMAÇÕES GERAIS inteiro.
    Faltando uma coluna, o bem ainda está a cadastrar. */
 const COLUNAS_CADASTRO = [
@@ -2872,7 +2904,10 @@ const Nuvem = {
       if(mudou || enviados.length) redesenhar();
       this.pintar();
       /* A situação do AZSign vem junto, mas nunca atrapalha a sincronização. */
-      try{ if(SisOp.pode() && await AZ.ler()) SisOp.decorar(); }catch(e){}
+      try{
+        const antes = listaParadas();
+        if(await AZ.ler()){ if(listaParadas() !== antes) redesenhar(); else SisOp.decorar(); }
+      }catch(e){}
       const recusadas = recebidos && recebidos.ocorrencias && recebidos.ocorrencias.recusados;
       if(recusadas){
         avisar("O banco recusou a exclusão: entre como administrador");
@@ -2902,13 +2937,14 @@ const Nuvem = {
    7. RESUMO E MAPA
    ============================================================ */
 function desenharResumo(){
-  let cadS = 0, tecS = 0, stU = 0, stD = 0, stR = 0;
+  let cadS = 0, tecS = 0, par = 0, stU = 0, stD = 0, stR = 0;
   BENS.forEach(b => {
     if(cadastroCompleto(b)) cadS++;
     if(b.stTela === "uso") stU++;
     else if(b.stTela === "desativada") stD++;
     else if(b.stTela === "remanejamento") stR++;
-    if(!ocorrenciaCorrente(b)) tecS++;
+    if(diasParada(b)) par++;
+    else if(!ocorrenciaCorrente(b)) tecS++;
   });
   const n = BENS.length;
   $("#cadT").textContent = n;  $("#cadN").textContent = n - cadS;
@@ -2929,7 +2965,8 @@ function desenharResumo(){
   $("#pctStR").textContent = pct(stR);
   $("#pctStN").textContent = pct(n - stU - stD - stR);
   $("#pctTecS").textContent = pct(tecS);
-  $("#pctTecN").textContent = pct(n - tecS);
+  $("#pctTecN").textContent = pct(n - tecS - par);
+  $("#pctTecP").textContent = pct(par);
   document.querySelectorAll("#pilulaCad .seg").forEach(s => {
     const ativo = s.dataset.f === "st" ? s.dataset.v === fSt
                 : s.dataset.v === "" ? (!fCad && !fSt)
@@ -2984,7 +3021,7 @@ function daEmpresa(b){
 function desenharMapas(){
   desenharEmpresas();
   const cad = [], tec = [];
-  let nCad = 0, nTec = 0, nPedidos = 0;
+  let nCad = 0, nTec = 0, nPar = 0, nPedidos = 0;
 
   BENS.forEach((b,i) => {
     if(!daEmpresa(b)) return;          // fora da empresa escolhida: não desenha
@@ -3000,15 +3037,17 @@ function desenharMapas(){
       title="${esc(tCad)}" aria-label="${esc(tCad)}">${conteudoCel(b)}</button>`);
 
     const o = ocorrenciaCorrente(b);
+    const dPar = diasParada(b);
     if(o) nTec++;
-    const foraTec = fTec && (fTec === "sim") !== !o ? " fora" : "";
+    if(dPar) nPar++;
+    const foraTec = fTec && (fTec === "sim") === naoConforme(b) ? " fora" : "";
     const compra = pedidoAberto(o) ? " compra" : "";
     if(pedidoAberto(o)) nPedidos++;
     const tTec = `TV ${b.n}${b.onibus?` · ônibus ${b.onibus}`:""} · ` + (o
       ? `${o.statusAnd || "Aberta"}${o.os?` ${o.os}`:""}${o.nc?` · ${o.nc}`:""}`
-      : "sem ocorrência registrada") + (pedidoAberto(o) ? ` · AGUARDANDO COMPRA: ${pedidoResumo(o)}` : "");
+      : dPar ? textoParada(b) : "sem ocorrência registrada") + (pedidoAberto(o) ? ` · AGUARDANDO COMPRA: ${pedidoResumo(o)}` : "");
     const semUso = (b.stTela === "desativada" || b.stTela === "remanejamento") ? " fora-uso" : "";
-    tec.push(`<button class="cel ${o?"aberta":"conforme"}${foraTec}${compra}${semUso}" data-i="${i}"
+    tec.push(`<button class="cel ${o ? "aberta" : dPar ? "parada parada-" + SisOp.faixa(dPar) : "conforme"}${foraTec}${compra}${semUso}" data-i="${i}"
       title="${esc(tTec)}" aria-label="${esc(tTec)}">${conteudoCel(b)}</button>`);
   });
 
@@ -3016,6 +3055,7 @@ function desenharMapas(){
   $("#mapaTec").innerHTML = tec.join("");
   $("#infoCad").textContent = nCad ? `${nCad} a preencher` : "todos cadastrados";
   $("#infoTec").textContent = (nTec ? `${nTec} com O.S` : "nenhuma O.S aberta")
+    + (nPar ? ` · ${nPar} parada${nPar === 1 ? "" : "s"} sem O.S` : "")
     + (nPedidos ? ` · ${nPedidos} aguardando compra` : "");
   SisOp.decorar();
 }
@@ -3029,7 +3069,7 @@ function filtrados(){
     if(!daEmpresa(b)) return false;            // empresa escolhida na barra
     if(fCad && (fCad === "sim") !== cadastroCompleto(b)) return false;
     if(fSt && b.stTela !== fSt) return false;
-    if(fTec && (fTec === "sim") !== !ocorrenciaCorrente(b)) return false;
+    if(fTec && (fTec === "sim") === naoConforme(b)) return false;
     if(!t) return true;
     /* Igualdade total, campo por campo — não pedaço dentro de uma frase. A
        pesquisa aqui é quase sempre por número, e buscar "47" trazia também a
@@ -3051,8 +3091,8 @@ function tituloDaLista(){
   if(fCad === "sim") p.push("cadastrados");
   if(fCad === "nao") p.push("a cadastrar");
   if(fSt) p.push((STATUS_ADM.find(x => x.v === fSt) || {r:fSt}).r.toLowerCase());
-  if(fTec === "sim") p.push("sem ocorrência registrada");
-  if(fTec === "nao") p.push("com ocorrência registrada");
+  if(fTec === "sim") p.push("conformes");
+  if(fTec === "nao") p.push("não conformes");
   return p.length ? p.join(" · ") : "Bens";
 }
 
@@ -3199,7 +3239,7 @@ function tabelaTec(its){
     if(!o) return `<tr data-i="${i}">
       <td class="col1">${esc(b.n)}</td>
       <td>${esc(b.onibus || "—")}</td>
-      <td class="larga" style="color:var(--tinta3)">Sem ocorrência</td>
+      <td class="larga"${diasParada(b) ? "" : ` style="color:var(--tinta3)"`}>${esc(textoParada(b) || "Sem ocorrência")}</td>
       <td colspan="4"></td>
       <td style="color:var(--tinta3)">—</td></tr>`;
     /* O.S aberta (não encerrada) com campo vazio → olho vermelho, como no
@@ -3223,6 +3263,7 @@ function tabelaTec(its){
   }).join("");
 
   const comOs = its.filter(x => ocorrenciaCorrente(x.b)).length;
+  const paradas = its.filter(x => diasParada(x.b)).length;
   const peca = its.filter(x => { const o = ocorrenciaCorrente(x.b); return o && o.aguardandoPeca; }).length;
   return `<div class="rolagem"><table class="tab">
     <thead><tr>
@@ -3230,7 +3271,7 @@ function tabelaTec(its){
       <th>Prioridade</th><th>Andamento</th><th>Responsável</th><th>Foto do serviço</th>
     </tr></thead>
     <tbody>${linhas}
-      <tr class="tot"><td>Total</td><td colspan="7">${its.length} ${its.length===1?"bem":"bens"} · ${comOs} com O.S aberta · ${peca} com requisição de material</td></tr>
+      <tr class="tot"><td>Total</td><td colspan="7">${its.length} ${its.length===1?"bem":"bens"} · ${comOs} com O.S aberta · ${paradas} parada${paradas===1?"":"s"} sem O.S · ${peca} com requisição de material</td></tr>
     </tbody></table></div>`;
 }
 
@@ -3443,6 +3484,7 @@ const SisOp = {
     const rS = $("#rotTecS"), rN = $("#rotTecN"), pS = $("#pctTecS"), pN = $("#pctTecN");
     const iS = $("#legTecS"), iN = $("#legTecN");
     if(!rS || !rN || !pS || !pN) return;
+    const iP = $("#legTecP"); if(iP) iP.style.display = this.ligado() ? "none" : "";
     if(!this.ligado()){
       rS.textContent = "Sem ocorrência registrada"; rN.textContent = "Com ocorrência registrada";
       if(iS) iS.style.setProperty("--c", "var(--conforme)");
@@ -4800,7 +4842,7 @@ function valorCampo(b, o, c){
     case "foto": return b.imgMonitor ? "SIM" : "NÃO";
     case "falta": return faltando(b).map(x => x.r.replace(/^Nº /,"")).join(", ") || "—";
     case "situacao": return cadastroCompleto(b) ? "Cadastrado" : "Falta preencher";
-    case "nc": return o ? o.nc : "";
+    case "nc": return o ? o.nc : textoParada(b);
     case "os": return o ? o.os : "";
     case "abertura": return o && o.dataAbertura ? o.dataAbertura.split("-").reverse().join("/") : "";
     case "dias": { const d = o ? diasEmAberto(o) : null; return d === null ? "" : String(d); }
@@ -4936,7 +4978,7 @@ function linhasDoRelatorio(){
 
   const passaStatus = (b, tipo) => {
     if(!f.status) return true;
-    const ok = tipo === "adm" ? cadastroCompleto(b) : !ocorrenciaCorrente(b);
+    const ok = tipo === "adm" ? cadastroCompleto(b) : !naoConforme(b);
     return f.status === "sim" ? ok : !ok;
   };
 
@@ -5065,7 +5107,8 @@ function montarDocumento(){
        ["Ônibus distintos", new Set(itens.map(x => x.b.onibus).filter(Boolean)).size]]
     : nivelBem
     ? [["Bens na seleção", itens.length],
-       ["Sem ocorrência registrada", itens.filter(x => !x.o).length],
+       ["Sem ocorrência registrada", itens.filter(x => !x.o && !diasParada(x.b)).length],
+       ["Parada há mais de 3 dias, sem ocorrência", itens.filter(x => !x.o && diasParada(x.b)).length],
        ["Com ocorrência registrada", itens.filter(x => x.o).length],
        ["Com requisição de material", itens.filter(x => x.o && x.o.aguardandoPeca).length]]
     : [["Ocorrências na seleção", itens.length],

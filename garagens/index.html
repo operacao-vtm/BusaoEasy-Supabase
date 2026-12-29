@@ -29,6 +29,7 @@ body{font-family:"Open Sans",Roboto,Arial,sans-serif;color:#E6F2F3;-webkit-text-
 
 /* área das garagens */
 #garagens{position:absolute;left:40px;top:122px;width:1420px;height:920px;overflow:hidden}
+#garagens.rola{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .gar{margin-bottom:12px}
 .gar .gt{height:34px;margin-bottom:6px}
 .gar .gt i{display:block;width:22px;height:22px;border-radius:6px;margin-right:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -60,6 +61,53 @@ body{font-family:"Open Sans",Roboto,Arial,sans-serif;color:#E6F2F3;-webkit-text-
 #garagens.t3 .bus{width:80px;height:36px;line-height:34px;font-size:15px;margin:0 5px 5px 0}
 #garagens.t4 .bus{width:72px;height:32px;line-height:30px;font-size:14px;margin:0 4px 4px 0}
 #garagens.t3 .gar .gt,#garagens.t4 .gar .gt{height:28px;margin-bottom:4px}
+#garagens.z1 .bus{width:122px;height:56px;line-height:54px;font-size:24px;margin:0 8px 8px 0;border-radius:9px}
+#garagens.z2 .bus{width:152px;height:68px;line-height:66px;font-size:30px;margin:0 9px 10px 0;border-radius:10px}
+#garagens.z3 .bus{width:192px;height:86px;line-height:84px;font-size:38px;margin:0 10px 12px 0;border-radius:12px}
+#garagens.z4 .bus{width:244px;height:108px;line-height:106px;font-size:48px;margin:0 12px 14px 0;border-radius:14px}
+#garagens.z1 .bus .s,#garagens.z2 .bus .s{height:12px}#garagens.z3 .bus .s,#garagens.z4 .bus .s{height:16px}
+#garagens.z2 .gar .gt,#garagens.z3 .gar .gt,#garagens.z4 .gar .gt{height:44px}
+#garagens.z2 .gar .gt b,#garagens.z3 .gar .gt b,#garagens.z4 .gar .gt b{font-size:28px}
+#garagens.z2 .gar .gt span,#garagens.z3 .gar .gt span,#garagens.z4 .gar .gt span{font-size:20px}
+#garagens.z3 .bus .q,#garagens.z4 .bus .q{font-size:18px;line-height:22px}
+.bus{cursor:pointer}
+/* retrato (celular em pé): o quadro fica 1080 x 1920, totais em cima e garagens embaixo */
+#palco.retrato{width:1080px;height:1920px}
+#palco.retrato .cab{height:76px}
+#palco.retrato .tit div{display:none}
+#palco.retrato .tit h2{font-size:34px}
+#palco.retrato .sinal{min-width:0;font-size:16px}
+#palco.retrato .relogio{font-size:40px;min-width:0}
+#palco.retrato .lado{left:40px;right:40px;width:auto;top:118px;bottom:auto;height:330px}
+#palco.retrato .caixa{float:left;width:318px;height:330px;margin:0 13px 0 0;overflow:hidden}
+#palco.retrato .caixa:last-child{margin-right:0}
+#palco.retrato .tot div{width:90px}
+#palco.retrato .tot b{font-size:40px}
+#palco.retrato #garagens{top:470px;width:1000px;height:1410px}
+/* botões de zoom (fora do quadro, no tamanho real da tela) */
+.zoom{position:fixed;left:12px;bottom:12px;z-index:20;display:-webkit-box;display:-webkit-flex;display:flex}
+.zoom button{width:46px;height:46px;margin-right:8px;border:1px solid #1D4B55;border-radius:23px;background:rgba(14,46,53,.92);color:#E6F2F3;font-size:24px;font-weight:800;font-family:inherit;cursor:pointer;padding:0}
+.zoom button.aj{width:auto;padding:0 14px;font-size:14px}
+/* ficha do ônibus (flutuante) */
+.ficha{display:none;position:fixed;left:50%;bottom:16px;z-index:30;width:94%;max-width:460px;max-height:80%;overflow-y:auto;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#0E2E35;border:1px solid #2A6470;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#E6F2F3;font-size:15px}
+.ficha.on{display:block}
+.fcab{padding:14px 16px 10px;border-bottom:1px solid #1D4B55}
+.fcab i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.fcab b{font-size:22px;font-weight:800;vertical-align:middle}
+.fcab span{display:block;color:#A9C7CB;font-size:13px;margin-top:3px}
+.fcab button{float:right;border:0;background:#1D4B55;color:#E6F2F3;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.fic{padding:10px 12px 4px;overflow:hidden}
+.ic{float:left;margin:0 6px 8px 0;padding:7px 11px 7px 8px;border-radius:999px;font-size:14px;font-weight:700;background:#16343A;border:1px solid #2A6470}
+.ic em{font-style:normal;font-size:18px;margin-right:5px;vertical-align:-2px}
+.ic.prob{background:#4A1A12;border-color:#EF4827;color:#FFD5CB}
+.ic.mat{background:#073B40;border-color:#06D6E0;color:#C9FBFF}
+.ic.feito{background:#0F3B24;border-color:#16A34A;color:#C8F5D6}
+.ic.on{background:#0F3B24;border-color:#16A34A;color:#C8F5D6}
+.ic.off{background:#2B2F36;border-color:#6B7280}.ic.d1{background:#4A2A0E;border-color:#F97316}.ic.d2{background:#4A1414;border-color:#DC2626}.ic.d3{background:#2E1A4A;border-color:#7C3AED}
+.ftv{margin:0 12px 10px;padding:10px 12px;border-radius:12px;background:#0B2328;border:1px solid #1D4B55;font-size:14px;line-height:1.45}
+.ftv b{color:#fff}.ftv .cz{color:#A9C7CB}
+.fobs{margin:0 12px 14px;padding:10px 12px;border-radius:12px;background:#132B30;border-left:4px solid #F7962C;font-size:14px;line-height:1.45}
+.fobs .cz{display:block;color:#A9C7CB;font-size:12px;margin-bottom:2px}
 .bus.nm{opacity:.45}
 .bus.fora{opacity:.18}
 /* problema (O.S. aberta) e esperando material: contorno que pulsa */
@@ -137,6 +185,8 @@ body{font-family:"Open Sans",Roboto,Arial,sans-serif;color:#E6F2F3;-webkit-text-
     </div>
   </aside>
 </div>
+<div class="zoom" id="zoom"><button id="zMenos" title="Diminuir">−</button><button id="zMais" title="Aumentar">+</button><button id="zAjusta" class="aj" title="Caber tudo na tela">Ajustar</button></div>
+<div class="ficha" id="ficha"></div>
 
 <script>
 var SB_URL = "https://xqeyhsuoinayuwydyesu.supabase.co";
@@ -244,6 +294,7 @@ function absorverBens(linhas){
     d = (d && typeof d === "object") ? d : {};
     b.stTela = String(d.stTela || "");          /* Status da Tela (registro administrativo) */
     b.op = (d.op && typeof d.op === "object") ? d.op : {};   /* marcação à mão do Modo Sistemas de Operação */
+    b.obs = (d.obsPlanilha && typeof d.obsPlanilha === "object") ? d.obsPlanilha : null;   /* última anotação de campo (planilha) */
   });
 }
 function absorverOcorrencias(linhas){
@@ -304,6 +355,7 @@ function situacao(b){
 }
 
 
+/* (a montagem também guarda a última anotação de campo da planilha: b.obs) */
 
 /* ---------- cores das garagens (pedido do João) ---------- */
 var GARAGENS = [
@@ -344,7 +396,7 @@ function faixaDe(b){
 
 /* ---------- desenho: um quadrado por ônibus (um ônibus pode ter mais de uma TV) ---------- */
 var PIOR = {on:0, nm:1, off:2, d1:3, d2:4, d3:5};
-var celulas = {}, montadoCom = "";
+var celulas = {}, montadoCom = "", porTile = {}, fichaAberta = null;
 function trocaClasse(el, nome, liga){
   var tem = (" "+el.className+" ").indexOf(" "+nome+" ")>=0;
   if(liga && !tem) el.className += " "+nome;
@@ -368,18 +420,58 @@ function grupos(){
   lista.forEach(function(gr){ gr.onibus.sort(function(a,b){ return a.onibus < b.onibus ? -1 : 1; }); });
   return lista;
 }
-var TAMANHOS = ["", "t2", "t3", "t4"];
+/* tamanhos do quadrado, do menor ao maior; "Ajustar" escolhe o maior que cabe sem rolar */
+var NIVEIS = ["t4", "t3", "t2", "", "z1", "z2", "z3", "z4"], NIVEL_BASE = 3;
+var zoomNivel = null;   /* null = ajustar sozinho */
+try{ var zs = localStorage.getItem("frota_zoom"); if(zs !== null && zs !== "" && !isNaN(+zs)) zoomNivel = Math.max(0, Math.min(NIVEIS.length-1, +zs)); }catch(e){}
+var nivelAtual = NIVEL_BASE;
 function encaixar(){
-  var area = $("garagens");
-  for(var i=0;i<TAMANHOS.length;i++){
-    area.className = TAMANHOS[i];
-    if(area.scrollHeight <= area.clientHeight + 2) return;
+  var area = $("garagens"), top = $("garagens").scrollTop;
+  if(zoomNivel === null){
+    for(var i=NIVEL_BASE;i>=0;i--){
+      nivelAtual = i; area.className = NIVEIS[i];
+      if(area.scrollHeight <= area.clientHeight + 2) break;
+    }
+    if(area.scrollHeight > area.clientHeight + 2) area.className = NIVEIS[0] + " rola";
+  } else {
+    nivelAtual = zoomNivel; area.className = NIVEIS[zoomNivel];
+    if(area.scrollHeight > area.clientHeight + 2) area.className = NIVEIS[zoomNivel] + " rola";
+    area.scrollTop = top;
   }
 }
+function zoomPara(n){
+  zoomNivel = n === null ? null : Math.max(0, Math.min(NIVEIS.length-1, n));
+  try{ localStorage.setItem("frota_zoom", zoomNivel === null ? "" : String(zoomNivel)); }catch(e){}
+  encaixar();
+}
+$("zMais").onclick = function(){ zoomPara(nivelAtual + 1); };
+$("zMenos").onclick = function(){ zoomPara(nivelAtual - 1); };
+$("zAjusta").onclick = function(){ zoomPara(null); };
+/* pinça com dois dedos e Ctrl + rodinha do mouse também mudam o tamanho */
+(function(){
+  var d0 = 0;
+  function dist(t){ var x=t[0].clientX-t[1].clientX, y=t[0].clientY-t[1].clientY; return Math.sqrt(x*x+y*y); }
+  document.addEventListener("touchstart", function(e){ if(e.touches.length===2){ d0 = dist(e.touches); } }, {passive:true});
+  document.addEventListener("touchmove", function(e){
+    if(e.touches.length!==2 || !d0) return;
+    e.preventDefault();
+    var r = dist(e.touches)/d0;
+    if(r > 1.22){ zoomPara(nivelAtual + 1); d0 = dist(e.touches); }
+    else if(r < 0.82){ zoomPara(nivelAtual - 1); d0 = dist(e.touches); }
+  }, {passive:false});
+  document.addEventListener("touchend", function(e){ if(e.touches.length<2) d0 = 0; }, {passive:true});
+  window.addEventListener("wheel", function(e){ if(!e.ctrlKey) return; e.preventDefault(); zoomPara(nivelAtual + (e.deltaY < 0 ? 1 : -1)); }, {passive:false});
+  document.addEventListener("keydown", function(e){
+    if(e.key==="+"||e.key==="=") zoomPara(nivelAtual + 1);
+    else if(e.key==="-") zoomPara(nivelAtual - 1);
+    else if(e.key==="0") zoomPara(null);
+    else if(e.key==="Escape") fechaFicha();
+  });
+})();
 function montar(gs){
   var assin = gs.map(function(gr){ return gr.g.nome+":"+gr.onibus.map(function(o){ return o.onibus; }).join(","); }).join("|");
   if(assin === montadoCom) return;
-  montadoCom = assin; celulas = {};
+  montadoCom = assin; celulas = {}; porTile = {};
   var html = "", leg = "";
   gs.forEach(function(gr, k){
     html += '<div class="gar"><div class="gt fx"><i style="background:'+gr.g.cor+'"></i><b>'+esc(gr.g.nome)+'</b>'+
@@ -392,7 +484,7 @@ function montar(gs){
     leg += '<div class="lin fx"><i style="background:'+gr.g.cor+';box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)"></i>'+esc(gr.g.nome)+'<em>'+gr.onibus.length+'</em></div>';
   });
   $("garagens").innerHTML = html; $("legGar").innerHTML = leg;
-  gs.forEach(function(gr, k){ gr.onibus.forEach(function(o){ celulas[gr.g.nome+"|"+o.onibus] = $("on_"+k+"_"+o.onibus); }); });
+  gs.forEach(function(gr, k){ gr.onibus.forEach(function(o){ celulas[gr.g.nome+"|"+o.onibus] = $("on_"+k+"_"+o.onibus); porTile["on_"+k+"_"+o.onibus] = {g:gr.g, onibus:o.onibus}; }); });
   encaixar();
 }
 function poe(id, v){ var el=$(id); if(!el) return; v=String(v); if(el.innerHTML!==v) el.innerHTML=v; }
@@ -430,9 +522,108 @@ function pintar(){
   poe("lOn", t.on); poe("lC0", t.c0); poe("lD1", t.d1); poe("lD2", t.d2); poe("lD3", t.d3); poe("lPr", t.pr); poe("lMt", t.mt); poe("lNm", t.nm);
 }
 
+/* ---------- ficha do ônibus: toque no quadrado e vê a situação de cada tipo ---------- */
+var TIPOS = [
+  {k:"veic",  ico:"🚌", rot:"Veículo parado",    re:/(parad[oa]|mnt externa|manuten[cç][aã]o externa|motor batido|sem bateria|desmontad|sem autoriza)/},
+  {k:"inv",   ico:"🔌", rot:"Inversor",          re:/inversor/},
+  {k:"net",   ico:"📶", rot:"Conexão / Wi-Fi",   re:/(conex|wi-?fi|modem|roteador|conectiv|chip)/},
+  {k:"box",   ico:"📦", rot:"TV Box (BUS)",      re:/(\bbox\b|\bbus\b|tv box)/},
+  {k:"tela",  ico:"📺", rot:"Tela",              re:/(\btela\b|monitor)/},
+  {k:"fonte", ico:"🔋", rot:"Fonte",             re:/fonte/},
+  {k:"tampa", ico:"🧩", rot:"Tampa",             re:/tampa/},
+  {k:"cabo",  ico:"🔗", rot:"Cabos / elétrica",  re:/(hdmi|cabo|fia[cç][aã]o|el[eé]tric|fus[ií]vel|borne|terminal|mal contato|linha \d+ cortada)/}
+];
+var RE_FEITO = /^(colocad|trocad|substitu|resolvid|corrigid|refeit|restabelecid|reinstalad|retirad|instalad|atualizad|reconectad|religad)|tudo ok|voltou a funcionar/;
+var RE_PROB  = /(necess|falta|sem |n[aã]o |parad|limitad|\boff\b|vazad|listra|queimad|quebrad|travad|cortad|rompid|luz vermelha|desligad|desconectad|mal contato|falha|nunca instalad|batido|defeito)/;
+/* lê um texto (anotação ou O.S.) frase a frase e diz o que está com problema e o que foi resolvido */
+function tiposDoTexto(txt){
+  var achados = {};
+  var antFeito = false;
+  String(txt||"").toLowerCase().split(/[.;\n]+/).forEach(function(fr){
+    fr = fr.replace(/^\s+|\s+$/g,""); if(!fr) return;
+    var feito = (RE_FEITO.test(fr) && !/^(necess|falta|sem |n[aã]o )/.test(fr)) || (antFeito && /^e /.test(fr));   /* "e ..." continua a frase anterior */
+    antFeito = feito;
+    var prob = !feito && RE_PROB.test(fr);
+    TIPOS.forEach(function(t){
+      if(!t.re.test(fr)) return;
+      if(t.k==="tela" && /(tampa|fonte)/.test(fr)) return;   /* "tela sem tampa", "fonte do monitor": o problema é a tampa/fonte */
+      if(t.k==="veic"){ if(!feito) achados.veic = "prob"; return; }
+      if(prob) achados[t.k] = "prob";
+      else if(feito && !achados[t.k]) achados[t.k] = "feito";
+    });
+  });
+  return achados;
+}
+function tipoDoItem(nome){
+  var s = String(nome||"").toLowerCase();
+  for(var i=0;i<TIPOS.length;i++){ if(TIPOS[i].k!=="veic" && TIPOS[i].re.test(s)) return TIPOS[i].k; }
+  return "";
+}
+var PESO = {feito:1, prob:2, mat:3};
+function dataBR(iso){ var s=String(iso||""); return s.length>=10 ? s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4) : ""; }
+function abreFicha(id){
+  var ref = porTile[id]; if(!ref) return;
+  var o = null, gs = grupos();
+  for(var i=0;i<gs.length && !o;i++){ if(gs[i].g.nome!==ref.g.nome) continue; for(var j=0;j<gs[i].onibus.length;j++){ if(gs[i].onibus[j].onibus===ref.onibus){ o=gs[i].onibus[j]; break; } } }
+  if(!o) return;
+  fichaAberta = id;
+  var tipos = {}, blocos = "", notas = [];
+  function marca(k, est, extra){ if(!k) return; var a = tipos[k]; if(!a || PESO[est] > PESO[a.est]) tipos[k] = {est:est, extra:extra||""}; else if(a && est===a.est && extra && a.extra.indexOf(extra)<0) a.extra += (a.extra?", ":"")+extra; }
+  var piorSis = null;
+  o.tvs.forEach(function(b){
+    var f = faixaDe(b), sit = situacao(b), oc = ocorrenciaCorrente(b), fora = (b.stTela==="desativada" || b.stTela==="remanejamento");
+    var dias = sit.em ? Math.floor(diasDesde(sit.em)) : null;
+    var txtSis = f==="on" ? "Online" : f==="nm" ? "Sem marcação" : "Offline" + (dias!=null ? " há " + dias + (dias===1?" dia":" dias") : "");
+    if(!fora && (piorSis===null || PIOR[f] > PIOR[piorSis.f])) piorSis = {f:f, txt:txtSis};
+    var h = '<b>TV ' + esc(b.n) + '</b> · ' + (fora ? 'Tela ' + esc(b.stTela) : esc(txtSis));
+    if(oc){
+      h += '<br><span class="cz">O.S.</span> ' + esc(oc.os || "sem número") + (oc.criadaEm ? ' · aberta em ' + dataBR(oc.criadaEm) : '') + (oc.abertaPor ? ' por ' + esc(oc.abertaPor) : '');
+      if(oc.nc) h += '<br><span class="cz">Problema:</span> ' + esc(oc.nc);
+      var t1 = tiposDoTexto(oc.nc); for(var k in t1){ if(t1.hasOwnProperty(k)) marca(k, t1[k]==="feito" ? "feito" : "prob"); }
+      if(pedidoAberto(oc)){
+        var its = (oc.pedido.itens||[]).map(function(it){ return (it.qtd ? it.qtd + "× " : "") + (it.produto || it.nome || "item"); });
+        h += '<br><span class="cz">Esperando material' + (oc.pedido.situacao==="comprado" ? ' (comprado)' : '') + ':</span> ' + esc(its.join(", "));
+        (oc.pedido.itens||[]).forEach(function(it){ marca(tipoDoItem(it.produto || it.nome), "mat", it.produto || it.nome); });
+      }
+    }
+    blocos += '<div class="ftv">' + h + '</div>';
+    if(b.obs && b.obs.texto){
+      notas.push(b.obs);
+      var t2 = tiposDoTexto(b.obs.texto); for(var k2 in t2){ if(t2.hasOwnProperty(k2)) marca(k2, t2[k2]); }
+    }
+  });
+  var chips = "";
+  if(piorSis) chips += '<span class="ic ' + piorSis.f + '"><em>🛰</em>Sistema: ' + esc(piorSis.txt) + '</span>';
+  TIPOS.forEach(function(t){
+    var a = tipos[t.k]; if(!a) return;
+    var rot = t.rot + (a.est==="mat" ? ": esperando material" : a.est==="feito" ? ": resolvido" : t.k==="veic" ? "" : ": com problema");
+    chips += '<span class="ic ' + a.est + '"><em>' + t.ico + '</em>' + esc(rot) + '</span>';
+  });
+  var algum = false; for(var kk in tipos){ if(tipos.hasOwnProperty(kk) && tipos[kk].est!=="feito") algum = true; }
+  if(!algum) chips += '<span class="ic feito"><em>✅</em>Nenhuma pendência anotada</span>';
+  var ult = null; notas.forEach(function(n){ if(!ult || String(n.data) > String(ult.data)) ult = n; });
+  var html = '<div class="fcab"><button onclick="fechaFicha()">Fechar ✕</button><i style="background:' + ref.g.cor + '"></i><b>Ônibus ' + esc(o.onibus) + '</b>' +
+             '<span>' + esc(ref.g.nome) + ' · ' + o.tvs.length + (o.tvs.length===1 ? ' TV' : ' TVs') + '</span></div>' +
+             '<div class="fic">' + chips + '</div>' + blocos +
+             (ult ? '<div class="fobs"><span class="cz">Última anotação de campo · ' + dataBR(ult.data) + '</span>' + esc(ult.texto) + '</div>' : '');
+  $("ficha").innerHTML = html; trocaClasse($("ficha"), "on", true);
+}
+function fechaFicha(){ fichaAberta = null; trocaClasse($("ficha"), "on", false); }
+$("garagens").addEventListener("click", function(e){
+  var el = e.target;
+  while(el && el !== this && !(el.className && String(el.className).indexOf("bus") === 0)) el = el.parentNode;
+  if(el && el !== this && el.id) abreFicha(el.id);
+});
+document.addEventListener("click", function(e){
+  if(!fichaAberta) return;
+  var el = e.target;
+  while(el){ if(el.id==="ficha" || el.id==="garagens" || el.id==="zoom") return; el = el.parentNode; }
+  fechaFicha();
+});
+
 /* ---------- ciclo ---------- */
 var ultima = 0;
-function conferir(){ sincronizar(function(){ ultima=Date.now(); pintar(); }); }
+function conferir(){ sincronizar(function(){ ultima=Date.now(); pintar(); if(fichaAberta) abreFicha(fichaAberta); }); }
 function quadroAnel(){
   var dec=Math.min(Date.now()-ultima, CICLO);
   $("mtvAnel").setAttribute("stroke-dashoffset", (75.4*dec/CICLO).toFixed(1));
@@ -452,8 +643,12 @@ function escala(){
   var de=document.documentElement;
   function menor(l){ var v=l.filter(function(n){ return n>0; }); return v.length ? Math.min.apply(null,v) : 0; }
   var W=menor([de.clientWidth, window.innerWidth, screen.width])||1920, H=menor([de.clientHeight, window.innerHeight, screen.height])||1080;
-  var s=Math.min(W/1920, H/1080)*MARGEM, x=Math.round((W-1920*s)/2), y=Math.round((H-1080*s)/2);
-  var t='translate('+x+'px,'+y+'px) scale('+s+')', p=$("palco");
+  var vw=window.innerWidth||W, vh=window.innerHeight||H;
+  if(vw>0 && vh>0){ W=Math.min(W, vw); H=Math.min(H, vh); if(vh > vw*1.1){ W=vw; H=vh; } }
+  var retrato = H > W*1.1, LW = retrato ? 1080 : 1920, LH = retrato ? 1920 : 1080, p=$("palco");
+  if((" "+p.className+" ").indexOf(" retrato ")>=0 !== retrato){ trocaClasse(p, "retrato", retrato); montadoCom = ""; pintar(); }
+  var s=Math.min(W/LW, H/LH)*MARGEM, x=Math.round((W-LW*s)/2), y=Math.round((H-LH*s)/2);
+  var t='translate('+x+'px,'+y+'px) scale('+s+')';
   if(p.style.transform!==t && p.style.webkitTransform!==t){ p.style.webkitTransform=t; p.style.transform=t; }
 }
 
